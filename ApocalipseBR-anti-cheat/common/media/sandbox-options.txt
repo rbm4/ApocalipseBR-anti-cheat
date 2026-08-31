@@ -17,3 +17,12 @@ option ApocBRAntiCheatKickOnFailureThreshold
     page = ApocBRAntiCheat,
     translation = ApocBRAntiCheat_KickOnFailureThreshold,
 }
+
+option ApocBRAntiCheatVehicleRadialMenuCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_VehicleRadialMenuCanary,
+    tooltip = ApocBRAntiCheat_VehicleRadialMenuCanary_Tooltip,
+}

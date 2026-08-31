@@ -1,5 +1,7 @@
 {
     "Sandbox_ApocBRAntiCheat":"Apocalipse [BR] Anti-cheat",
     "Sandbox_ApocBRAntiCheatFailureTicketThreshold":"Tolerância de falhas AntiCheat",
-    "Sandbox_ApocBRAntiCheatKickOnFailureThreshold":"Kick ao atingir tolerência"
+    "Sandbox_ApocBRAntiCheatKickOnFailureThreshold":"Kick ao atingir tolerência",
+    "Sandbox_ApocBRAntiCheat_VehicleRadialMenuCanary":"Verificar menu radial de veiculos",
+    "Sandbox_ApocBRAntiCheat_VehicleRadialMenuCanary_Tooltip":"Detecta alteracoes em ISVehicleMenu.showRadialMenu. Desative apenas se mods legitimos de veiculos substituem esse menu, como mods de flip/reboque/acoes radiais."
 }

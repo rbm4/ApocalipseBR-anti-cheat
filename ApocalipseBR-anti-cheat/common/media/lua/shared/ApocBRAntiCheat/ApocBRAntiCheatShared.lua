@@ -141,7 +141,7 @@ ApocBRAntiCheat.ETHER_GLOBAL_CLASSES = {
 ApocBRAntiCheat.LUA_CANARY_TARGETS = {
     { owner = "ISWorldObjectContextMenu", field = "createMenu" },
     { owner = "ISVehicleMenu", field = "FillPartMenu" },
-    { owner = "ISVehicleMenu", field = "showRadialMenu" },
+    { owner = "ISVehicleMenu", field = "showRadialMenu", sandboxOption = "ApocBRAntiCheatVehicleRadialMenuCanary" },
     { owner = "ISBuildAction", field = "perform" },
     { owner = "ISBuildAction", field = "waitToStart" },
     { owner = "ISBuildIsoEntity", field = "create" },
@@ -267,17 +267,28 @@ function ApocBRAntiCheat.isSafeNameShape(name)
         or string.match(name, "^core_%x%x%x%x%x%x%x%x$") ~= nil
 end
 
+function ApocBRAntiCheat.isLuaCanaryEnabled(target)
+    if target == nil or target.sandboxOption == nil then
+        return true
+    end
+
+    return SandboxVars == nil or SandboxVars[target.sandboxOption] ~= false
+end
+
 function ApocBRAntiCheat.captureLuaCanaries()
     local canaries = {}
 
     for _, target in ipairs(ApocBRAntiCheat.LUA_CANARY_TARGETS) do
-        local owner = _G[target.owner]
-        if type(owner) == "table" and type(owner[target.field]) == "function" then
-            table.insert(canaries, {
-                owner = target.owner,
-                field = target.field,
-                value = owner[target.field],
-            })
+        if ApocBRAntiCheat.isLuaCanaryEnabled(target) then
+            local owner = _G[target.owner]
+            if type(owner) == "table" and type(owner[target.field]) == "function" then
+                table.insert(canaries, {
+                    owner = target.owner,
+                    field = target.field,
+                    value = owner[target.field],
+                    sandboxOption = target.sandboxOption,
+                })
+            end
         end
     end
 
@@ -290,9 +301,11 @@ function ApocBRAntiCheat.hasLuaCanaryChanged()
     end
 
     for _, canary in ipairs(ApocBRAntiCheat.luaCanaries) do
-        local owner = _G[canary.owner]
-        if type(owner) == "table" and owner[canary.field] ~= canary.value then
-            return true
+        if ApocBRAntiCheat.isLuaCanaryEnabled(canary) then
+            local owner = _G[canary.owner]
+            if type(owner) == "table" and owner[canary.field] ~= canary.value then
+                return true
+            end
         end
     end
 
