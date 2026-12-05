@@ -139,14 +139,14 @@ ApocBRAntiCheat.ETHER_GLOBAL_CLASSES = {
 }
 
 ApocBRAntiCheat.LUA_CANARY_TARGETS = {
-    { owner = "ISWorldObjectContextMenu", field = "createMenu" },
-    { owner = "ISVehicleMenu", field = "FillPartMenu" },
+    { owner = "ISWorldObjectContextMenu", field = "createMenu", sandboxOption = "ApocBRAntiCheatWorldContextMenuCanary" },
+    { owner = "ISVehicleMenu", field = "FillPartMenu", sandboxOption = "ApocBRAntiCheatVehiclePartMenuCanary" },
     { owner = "ISVehicleMenu", field = "showRadialMenu", sandboxOption = "ApocBRAntiCheatVehicleRadialMenuCanary" },
-    { owner = "ISBuildAction", field = "perform" },
-    { owner = "ISBuildAction", field = "waitToStart" },
-    { owner = "ISBuildIsoEntity", field = "create" },
-    { owner = "ISBuildPanel", field = "createBuildIsoEntity" },
-    { owner = "ISWidgetOutput", field = "updateValues" },
+    { owner = "ISBuildAction", field = "perform", sandboxOption = "ApocBRAntiCheatBuildActionPerformCanary" },
+    { owner = "ISBuildAction", field = "waitToStart", sandboxOption = "ApocBRAntiCheatBuildActionWaitToStartCanary" },
+    { owner = "ISBuildIsoEntity", field = "create", sandboxOption = "ApocBRAntiCheatBuildIsoEntityCanary" },
+    { owner = "ISBuildPanel", field = "createBuildIsoEntity", sandboxOption = "ApocBRAntiCheatBuildPanelCanary" },
+    { owner = "ISWidgetOutput", field = "updateValues", sandboxOption = "ApocBRAntiCheatWidgetOutputCanary" },
 }
 
 ApocBRAntiCheat.luaCanaries = ApocBRAntiCheat.luaCanaries or nil
@@ -267,28 +267,34 @@ function ApocBRAntiCheat.isSafeNameShape(name)
         or string.match(name, "^core_%x%x%x%x%x%x%x%x$") ~= nil
 end
 
-function ApocBRAntiCheat.isLuaCanaryEnabled(target)
-    if target == nil or target.sandboxOption == nil then
-        return true
-    end
+local function isLuaDetectionEnabled(option)
+    return SandboxVars == nil or SandboxVars[option] ~= false
+end
 
-    return SandboxVars == nil or SandboxVars[target.sandboxOption] ~= false
+local function describeCanaryValue(value)
+    local valueType = type(value)
+    if valueType == "function" and getFilenameOfClosure then
+        local ok, filename = pcall(getFilenameOfClosure, value)
+        if ok and filename and filename ~= "" then
+            return filename
+        end
+    end
+    return valueType
 end
 
 function ApocBRAntiCheat.captureLuaCanaries()
     local canaries = {}
 
     for _, target in ipairs(ApocBRAntiCheat.LUA_CANARY_TARGETS) do
-        if ApocBRAntiCheat.isLuaCanaryEnabled(target) then
-            local owner = _G[target.owner]
-            if type(owner) == "table" and type(owner[target.field]) == "function" then
-                table.insert(canaries, {
-                    owner = target.owner,
-                    field = target.field,
-                    value = owner[target.field],
-                    sandboxOption = target.sandboxOption,
-                })
-            end
+        local owner = _G[target.owner]
+        if type(owner) == "table" and type(owner[target.field]) == "function" then
+            table.insert(canaries, {
+                owner = target.owner,
+                field = target.field,
+                value = owner[target.field],
+                lastObserved = owner[target.field],
+                sandboxOption = target.sandboxOption,
+            })
         end
     end
 
@@ -300,43 +306,59 @@ function ApocBRAntiCheat.hasLuaCanaryChanged()
         return false
     end
 
+    local changed = false
     for _, canary in ipairs(ApocBRAntiCheat.luaCanaries) do
-        if ApocBRAntiCheat.isLuaCanaryEnabled(canary) then
+        if isLuaDetectionEnabled(canary.sandboxOption) then
             local owner = _G[canary.owner]
-            if type(owner) == "table" and owner[canary.field] ~= canary.value then
-                return true
+            if type(owner) == "table" then
+                local current = owner[canary.field]
+                if current ~= canary.value then
+                    changed = true
+                    if current ~= canary.lastObserved then
+                        print(string.format(
+                            "[ApocBRAntiCheat] Lua canary changed: %s.%s baseline=%s current=%s sandboxOption=%s",
+                            canary.owner, canary.field, describeCanaryValue(canary.value),
+                            describeCanaryValue(current), canary.sandboxOption
+                        ))
+                    end
+                end
+                canary.lastObserved = current
             end
         end
     end
 
-    return false
+    return changed
 end
 
 function ApocBRAntiCheat.collectLuaSurfaceMask()
+    local checkFunctions = isLuaDetectionEnabled("ApocBRAntiCheatKnownLuaFunctions")
+    local checkClasses = isLuaDetectionEnabled("ApocBRAntiCheatKnownLuaClasses")
+    local checkObfuscated = isLuaDetectionEnabled("ApocBRAntiCheatObfuscatedLuaFunctions")
     local hasKnownFunction = false
     local hasKnownClass = false
     local safeNameCount = 0
 
     for name, value in pairs(_G) do
         local valueType = type(value)
-        if not hasKnownFunction and ApocBRAntiCheat.ETHER_GLOBAL_FUNCTIONS[name] and valueType == "function" then
+        if checkFunctions and not hasKnownFunction and ApocBRAntiCheat.ETHER_GLOBAL_FUNCTIONS[name] and valueType == "function" then
             hasKnownFunction = true
         end
 
-        if not hasKnownClass and ApocBRAntiCheat.ETHER_GLOBAL_CLASSES[name] then
-            hasKnownClass = true
-        elseif not hasKnownClass and valueType == "table" and value.Type ~= nil and ApocBRAntiCheat.ETHER_GLOBAL_CLASSES[tostring(value.Type)] then
-            hasKnownClass = true
+        if checkClasses and not hasKnownClass then
+            hasKnownClass = ApocBRAntiCheat.ETHER_GLOBAL_CLASSES[name]
+                or (valueType == "table" and value.Type ~= nil and ApocBRAntiCheat.ETHER_GLOBAL_CLASSES[tostring(value.Type)])
         end
 
-        if safeNameCount < 3
+        if checkObfuscated and safeNameCount < 3
             and valueType == "function"
             and ApocBRAntiCheat.isSafeNameShape(name)
             and string.find(tostring(value), "function ") == 1 then
             safeNameCount = safeNameCount + 1
         end
 
-        if hasKnownFunction and hasKnownClass and safeNameCount >= 3 then
+        if (hasKnownFunction or not checkFunctions)
+            and (hasKnownClass or not checkClasses)
+            and (safeNameCount >= 3 or not checkObfuscated) then
             break
         end
     end

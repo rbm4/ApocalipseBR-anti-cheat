@@ -1,5 +1,9 @@
 [h1]ApocalipseBR - Anti Cheat[/h1]
 
+[b]Load this mod LAST, at the end of your server's mod load order.[/b]
+
+The canary checks capture a baseline of watched Lua functions when the anti-cheat loads. Loading it last gives other mods time to apply their Lua changes before that baseline is captured, reducing false positives from legitimate overrides.
+
 Server-focused anti-cheat for Project Zomboid Build 42 multiplayer, built around a repeated client liveness challenge rather than the unrealistic promise that "the client can never lie".
 
 This mod is used on the ApocalipseBR dedicated server to support automated enforcement and ban workflows:

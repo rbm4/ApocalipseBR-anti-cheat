@@ -74,6 +74,24 @@ The mod exposes:
 
 The server code clamps the threshold between `1` and `1000`.
 
+The **Apocalipse [BR] Anti-cheat** sandbox page has an individual switch for each Lua detection. All switches default to enabled.
+
+| Detection | Sandbox option |
+| --- | --- |
+| Known global functions | `ApocBRAntiCheatKnownLuaFunctions` |
+| Known global classes | `ApocBRAntiCheatKnownLuaClasses` |
+| Obfuscated global function names | `ApocBRAntiCheatObfuscatedLuaFunctions` |
+| `ISWorldObjectContextMenu.createMenu` | `ApocBRAntiCheatWorldContextMenuCanary` |
+| `ISVehicleMenu.FillPartMenu` | `ApocBRAntiCheatVehiclePartMenuCanary` |
+| `ISVehicleMenu.showRadialMenu` | `ApocBRAntiCheatVehicleRadialMenuCanary` |
+| `ISBuildAction.perform` | `ApocBRAntiCheatBuildActionPerformCanary` |
+| `ISBuildAction.waitToStart` | `ApocBRAntiCheatBuildActionWaitToStartCanary` |
+| `ISBuildIsoEntity.create` | `ApocBRAntiCheatBuildIsoEntityCanary` |
+| `ISBuildPanel.createBuildIsoEntity` | `ApocBRAntiCheatBuildPanelCanary` |
+| `ISWidgetOutput.updateValues` | `ApocBRAntiCheatWidgetOutputCanary` |
+
+For a server report containing Lua surface bit `8`, search the affected client's log for `[ApocBRAntiCheat] Lua canary changed`. Each entry names the watched function, shows the original and replacement source files when available, and gives the corresponding sandbox option. Set that option to `false` if the change comes from an approved mod.
+
 ## Privileged Players
 
 These access levels are exempt:

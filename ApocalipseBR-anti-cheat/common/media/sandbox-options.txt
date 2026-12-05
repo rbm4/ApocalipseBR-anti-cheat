@@ -18,11 +18,90 @@ option ApocBRAntiCheatKickOnFailureThreshold
     translation = ApocBRAntiCheat_KickOnFailureThreshold,
 }
 
+option ApocBRAntiCheatKnownLuaFunctions
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_KnownLuaFunctions,
+}
+
+option ApocBRAntiCheatKnownLuaClasses
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_KnownLuaClasses,
+}
+
+option ApocBRAntiCheatObfuscatedLuaFunctions
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_ObfuscatedLuaFunctions,
+}
+
+option ApocBRAntiCheatWorldContextMenuCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_WorldContextMenuCanary,
+}
+
+option ApocBRAntiCheatVehiclePartMenuCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_VehiclePartMenuCanary,
+}
+
 option ApocBRAntiCheatVehicleRadialMenuCanary
 {
     type = boolean,
     default = true,
     page = ApocBRAntiCheat,
     translation = ApocBRAntiCheat_VehicleRadialMenuCanary,
-    tooltip = ApocBRAntiCheat_VehicleRadialMenuCanary_Tooltip,
+}
+
+option ApocBRAntiCheatBuildActionPerformCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_BuildActionPerformCanary,
+}
+
+option ApocBRAntiCheatBuildActionWaitToStartCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_BuildActionWaitToStartCanary,
+}
+
+option ApocBRAntiCheatBuildIsoEntityCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_BuildIsoEntityCanary,
+}
+
+option ApocBRAntiCheatBuildPanelCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_BuildPanelCanary,
+}
+
+option ApocBRAntiCheatWidgetOutputCanary
+{
+    type = boolean,
+    default = true,
+    page = ApocBRAntiCheat,
+    translation = ApocBRAntiCheat_WidgetOutputCanary,
 }
