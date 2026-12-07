@@ -90,7 +90,9 @@ The **Apocalipse [BR] Anti-cheat** sandbox page has an individual switch for eac
 | `ISBuildPanel.createBuildIsoEntity` | `ApocBRAntiCheatBuildPanelCanary` |
 | `ISWidgetOutput.updateValues` | `ApocBRAntiCheatWidgetOutputCanary` |
 
-For a server report containing Lua surface bit `8`, search the affected client's log for `[ApocBRAntiCheat] Lua canary changed`. Each entry names the watched function, shows the original and replacement source files when available, and gives the corresponding sandbox option. Set that option to `false` if the change comes from an approved mod.
+The client captures the canary baseline once per game session, on the first in-game `OnTick` after `OnLoad`. This includes replacements made during mod loading and synchronous `OnGameStart` and `OnLoad` handlers. The canaries report changes made after that baseline. The other Lua surface checks run whenever the client answers a liveness challenge.
+
+For a server report containing Lua surface bit `8`, search the affected client's log for `[ApocBRAntiCheat] Lua canary changed`. Each entry names the watched function, shows the baseline and replacement source files when available, and gives the corresponding sandbox option. Set that option to `false` if the change comes from an approved mod.
 
 ## Privileged Players
 

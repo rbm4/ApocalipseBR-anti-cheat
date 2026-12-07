@@ -3,7 +3,16 @@ require "ApocBRAntiCheat/ApocBRAntiCheatShared"
 local MODULE = ApocBRAntiCheat.MODULE
 local pendingDisconnect = nil
 
-ApocBRAntiCheat.captureLuaCanaries()
+local function captureStartupCanaries()
+    ApocBRAntiCheat.captureLuaCanaries()
+    Events.OnTick.Remove(captureStartupCanaries)
+end
+
+local function scheduleCanaryCapture()
+    -- Wait for every OnLoad handler to finish before recording the baseline.
+    Events.OnTick.Add(captureStartupCanaries)
+    Events.OnLoad.Remove(scheduleCanaryCapture)
+end
 
 local function buildState(player, flagsBefore, changed)
     return {
@@ -124,6 +133,7 @@ local function onServerCommand(module, command, args)
     end
 end
 
+Events.OnLoad.Add(scheduleCanaryCapture)
 Events.OnServerCommand.Add(onServerCommand)
 Events.OnTick.Add(processPendingDisconnect)
 Events.EveryOneMinute.Add(selfCheck)
